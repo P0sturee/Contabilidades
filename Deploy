@@ -1,0 +1,2316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Contabilidade — Inteligência Financeira para Empresas</title>
+  <meta name="description" content="Contabilidade digital de alto padrão. Reduza impostos, organize finanças e tenha especialistas cuidando do seu negócio." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+
+  <style>
+    /* =========================================
+       RESET & BASE
+    ========================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #050505;
+      --black-2: #0a0a0f;
+      --black-3: #111118;
+      --blue: #0066ff;
+      --blue-light: #00bfff;
+      --blue-glow: rgba(0, 102, 255, 0.35);
+      --blue-glow-light: rgba(0, 191, 255, 0.2);
+      --white: #ffffff;
+      --gray: #a1a1aa;
+      --gray-dim: #52525b;
+      --border: rgba(255,255,255,0.07);
+      --border-blue: rgba(0,102,255,0.3);
+      --radius: 16px;
+      --radius-lg: 24px;
+      --font: 'Inter', -apple-system, sans-serif;
+    }
+
+    html { scroll-behavior: auto; overflow-x: hidden; }
+
+    body {
+      font-family: var(--font);
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    button { font-family: var(--font); cursor: none; border: none; outline: none; }
+    ul { list-style: none; }
+
+    /* =========================================
+       CUSTOM CURSOR
+    ========================================= */
+    #cursor {
+      position: fixed; top: 0; left: 0;
+      width: 12px; height: 12px;
+      background: var(--blue-light);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: screen;
+    }
+
+    #cursor-ring {
+      position: fixed; top: 0; left: 0;
+      width: 40px; height: 40px;
+      border: 1px solid rgba(0,191,255,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  height 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  border-color 0.2s;
+    }
+
+    body:has(a:hover) #cursor,
+    body:has(button:hover) #cursor { width: 20px; height: 20px; background: var(--blue); }
+    body:has(a:hover) #cursor-ring,
+    body:has(button:hover) #cursor-ring { width: 60px; height: 60px; border-color: var(--blue); }
+
+    /* =========================================
+       SCROLL PROGRESS
+    ========================================= */
+    #scroll-progress {
+      position: fixed; top: 0; left: 0;
+      height: 2px; width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--blue-light));
+      z-index: 10000;
+      transition: width 0.05s linear;
+    }
+
+    /* =========================================
+       GRID BACKGROUND CANVAS
+    ========================================= */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    /* =========================================
+       NAVBAR
+    ========================================= */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 48px;
+      height: 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(5,5,5,0.6);
+      backdrop-filter: blur(20px) saturate(1.8);
+      -webkit-backdrop-filter: blur(20px) saturate(1.8);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+
+    nav.scrolled {
+      background: rgba(5,5,5,0.92);
+      border-bottom-color: var(--border-blue);
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1.25rem; font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .nav-logo-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-light));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 900;
+      box-shadow: 0 0 20px var(--blue-glow);
+    }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 36px;
+    }
+
+    .nav-links a {
+      font-size: 0.875rem; font-weight: 500;
+      color: var(--gray);
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: ''; position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--blue-light);
+      transition: width 0.25s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      padding: 10px 22px;
+      background: var(--blue);
+      border-radius: 8px;
+      font-size: 0.875rem; font-weight: 600;
+      color: var(--white);
+      transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+      box-shadow: 0 0 0 0 var(--blue-glow);
+    }
+
+    .nav-cta:hover {
+      background: #0052cc;
+      box-shadow: 0 0 24px var(--blue-glow);
+      transform: translateY(-1px);
+    }
+
+    .nav-mobile-toggle {
+      display: none;
+      flex-direction: column; gap: 5px;
+      background: transparent;
+      padding: 4px;
+    }
+
+    .nav-mobile-toggle span {
+      display: block; width: 24px; height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    /* =========================================
+       HERO
+    ========================================= */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 48px 80px;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-left { position: relative; z-index: 2; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px;
+      background: rgba(0,102,255,0.12);
+      border: 1px solid rgba(0,102,255,0.3);
+      border-radius: 100px;
+      font-size: 0.75rem; font-weight: 600;
+      color: var(--blue-light);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .hero-badge-dot {
+      width: 6px; height: 6px;
+      background: var(--blue-light);
+      border-radius: 50%;
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.7); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 4.5vw, 4rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+
+    .hero-title .accent {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.125rem; font-weight: 400;
+      color: var(--gray);
+      line-height: 1.7;
+      max-width: 480px;
+      margin-bottom: 40px;
+    }
+
+    .hero-actions {
+      display: flex; align-items: center; gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 16px 32px;
+      background: var(--blue);
+      border-radius: 10px;
+      font-size: 0.9375rem; font-weight: 700;
+      color: var(--white);
+      transition: background 0.2s, box-shadow 0.25s, transform 0.15s;
+      box-shadow: 0 4px 30px rgba(0,102,255,0.4);
+      position: relative; overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0; transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #0052cc;
+      box-shadow: 0 8px 48px rgba(0,102,255,0.6);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:hover::before { opacity: 1; }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 15px 30px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9375rem; font-weight: 600;
+      color: var(--white);
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(0,191,255,0.5);
+      background: rgba(0,191,255,0.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-icon { font-size: 1.1em; }
+
+    .hero-stats {
+      display: flex; gap: 32px;
+      margin-top: 52px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hero-stat-item { }
+
+    .hero-stat-value {
+      font-size: 1.5rem; font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, var(--white), var(--gray));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-stat-label {
+      font-size: 0.78rem; font-weight: 500;
+      color: var(--gray-dim);
+      margin-top: 2px;
+    }
+
+    /* Hero Video */
+    .hero-right {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 16/10;
+      box-shadow: 0 40px 120px rgba(0,0,0,0.8), 0 0 0 1px var(--border);
+    }
+
+    .hero-video-wrap {
+      position: relative;
+      width: 100%; height: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .hero-video-wrap video {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-video-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(5,5,5,0.65) 0%,
+        rgba(0,30,80,0.4) 50%,
+        rgba(5,5,5,0.5) 100%
+      );
+    }
+
+    .hero-video-border {
+      position: absolute; inset: 0;
+      border-radius: 20px;
+      border: 1px solid rgba(0,102,255,0.25);
+      pointer-events: none;
+    }
+
+    /* floating dashboard card on video */
+    .hero-float-card {
+      position: absolute;
+      background: rgba(10,10,20,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0,102,255,0.25);
+      border-radius: 14px;
+      padding: 16px 20px;
+      z-index: 10;
+    }
+
+    .hero-float-1 {
+      bottom: 24px; left: 20px;
+      min-width: 180px;
+    }
+
+    .hero-float-2 {
+      top: 24px; right: 20px;
+      min-width: 155px;
+    }
+
+    .float-label {
+      font-size: 0.65rem; font-weight: 600;
+      color: var(--gray);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .float-value {
+      font-size: 1.2rem; font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.02em;
+    }
+
+    .float-change {
+      font-size: 0.72rem; font-weight: 600;
+      color: #22c55e;
+      margin-top: 3px;
+    }
+
+    .float-bar {
+      display: flex; gap: 3px; margin-top: 10px;
+    }
+
+    .float-bar-item {
+      height: 32px; flex: 1;
+      border-radius: 4px;
+      background: rgba(0,102,255,0.3);
+    }
+
+    .float-bar-item:nth-child(3) { background: var(--blue); }
+    .float-bar-item:nth-child(5) { background: rgba(0,191,255,0.5); }
+
+    .float-avatar-row {
+      display: flex; margin-top: 8px;
+    }
+
+    .float-avatar {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--black-2);
+      margin-left: -8px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-light));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem; font-weight: 700;
+    }
+
+    .float-avatar:first-child { margin-left: 0; }
+
+    .float-small-text {
+      font-size: 0.68rem; color: var(--gray);
+      margin-top: 6px;
+    }
+
+    /* Ambient glow behind hero right */
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      inset: -40px;
+      background: radial-gradient(ellipse at 50% 50%, rgba(0,102,255,0.2) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* =========================================
+       TRUSTED LOGOS
+    ========================================= */
+    #trusted {
+      position: relative; z-index: 1;
+      padding: 36px 48px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,10,15,0.6);
+    }
+
+    .trusted-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; align-items: center; gap: 48px;
+    }
+
+    .trusted-label {
+      font-size: 0.72rem; font-weight: 600;
+      color: var(--gray-dim);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      white-space: nowrap;
+      min-width: 130px;
+    }
+
+    .trusted-logos {
+      display: flex; align-items: center; gap: 40px;
+      overflow: hidden; flex: 1;
+    }
+
+    .trusted-logo {
+      font-size: 0.95rem; font-weight: 700;
+      color: var(--gray-dim);
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+      transition: color 0.2s;
+      opacity: 0.5;
+    }
+
+    .trusted-logo:hover { color: var(--gray); opacity: 0.8; }
+
+    /* =========================================
+       SECTION BASE
+    ========================================= */
+    section {
+      position: relative; z-index: 1;
+      padding: 120px 48px;
+    }
+
+    .section-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.7rem; font-weight: 700;
+      color: var(--blue-light);
+      letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .section-tag::before {
+      content: '';
+      width: 20px; height: 1px;
+      background: var(--blue-light);
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 900; letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    .section-title .accent {
+      background: linear-gradient(135deg, var(--blue), var(--blue-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-subtitle {
+      font-size: 1.0625rem; color: var(--gray);
+      line-height: 1.65; max-width: 560px;
+    }
+
+    /* =========================================
+       SERVICES
+    ========================================= */
+    #services { background: var(--black-2); }
+
+    .services-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-end; margin-bottom: 64px;
+      gap: 32px; flex-wrap: wrap;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .service-card {
+      background: rgba(17,17,24,0.8);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      cursor: none;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+      opacity: 0; transition: opacity 0.4s;
+    }
+
+    .service-card::after {
+      content: '';
+      position: absolute;
+      top: -60%; left: -60%;
+      width: 100%; height: 100%;
+      background: radial-gradient(ellipse, rgba(0,102,255,0.12) 0%, transparent 65%);
+      opacity: 0; transition: opacity 0.4s;
+      pointer-events: none;
+    }
+
+    .service-card:hover {
+      border-color: rgba(0,102,255,0.4);
+      transform: translateY(-6px);
+      box-shadow: 0 32px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,102,255,0.15);
+    }
+
+    .service-card:hover::before { opacity: 1; }
+    .service-card:hover::after { opacity: 1; }
+
+    .service-icon {
+      width: 52px; height: 52px;
+      background: rgba(0,102,255,0.1);
+      border: 1px solid rgba(0,102,255,0.2);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 24px;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .service-card:hover .service-icon {
+      background: rgba(0,102,255,0.2);
+      box-shadow: 0 0 24px rgba(0,102,255,0.3);
+    }
+
+    .service-name {
+      font-size: 1.1rem; font-weight: 700;
+      letter-spacing: -0.02em; margin-bottom: 10px;
+    }
+
+    .service-desc {
+      font-size: 0.875rem; color: var(--gray);
+      line-height: 1.65;
+    }
+
+    .service-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 20px;
+      font-size: 0.82rem; font-weight: 600;
+      color: var(--blue-light);
+      opacity: 0; transform: translateX(-8px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    .service-card:hover .service-link {
+      opacity: 1; transform: translateX(0);
+    }
+
+    /* =========================================
+       NUMBERS / STATS
+    ========================================= */
+    #numbers {
+      background: var(--black);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .number-item {
+      background: var(--black-2);
+      padding: 48px 36px;
+      text-align: center;
+      position: relative; overflow: hidden;
+      transition: background 0.3s;
+    }
+
+    .number-item::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(0,102,255,0.1) 0%, transparent 65%);
+      opacity: 0; transition: opacity 0.4s;
+    }
+
+    .number-item:hover { background: rgba(17,17,28,0.9); }
+    .number-item:hover::before { opacity: 1; }
+
+    .number-value {
+      font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+      font-weight: 900; letter-spacing: -0.04em;
+      background: linear-gradient(135deg, var(--white), var(--blue-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+    }
+
+    .number-label {
+      font-size: 0.875rem; font-weight: 500;
+      color: var(--gray);
+      margin-top: 8px;
+      display: block;
+    }
+
+    /* =========================================
+       DIFERENCIAIS / FEATURES
+    ========================================= */
+    #features { background: var(--black-3); }
+
+    .features-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .features-left { }
+
+    .features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 40px;
+    }
+
+    .feature-item {
+      display: flex;
+      gap: 20px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+      transition: padding-left 0.25s;
+    }
+
+    .feature-item:last-child { border-bottom: none; }
+
+    .feature-item:hover { padding-left: 8px; }
+
+    .feature-check {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: rgba(0,102,255,0.1);
+      border: 1px solid rgba(0,102,255,0.25);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--blue-light);
+      font-size: 0.875rem; font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: background 0.2s;
+    }
+
+    .feature-item:hover .feature-check {
+      background: rgba(0,102,255,0.2);
+    }
+
+    .feature-content { }
+
+    .feature-title {
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
+    }
+
+    .feature-text {
+      font-size: 0.875rem; color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* Right panel: visual card */
+    .features-right {
+      position: relative;
+    }
+
+    .feature-visual {
+      background: rgba(10,10,20,0.9);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      position: relative; overflow: hidden;
+    }
+
+    .feature-visual::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    }
+
+    .fv-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 28px;
+    }
+
+    .fv-title {
+      font-size: 0.8rem; font-weight: 600;
+      color: var(--gray);
+    }
+
+    .fv-dots {
+      display: flex; gap: 6px;
+    }
+
+    .fv-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+
+    .fv-dot:nth-child(1) { background: #ff5f57; }
+    .fv-dot:nth-child(2) { background: #febc2e; }
+    .fv-dot:nth-child(3) { background: #28c840; }
+
+    .fv-metric-row {
+      display: flex; gap: 16px; margin-bottom: 20px;
+    }
+
+    .fv-metric {
+      flex: 1;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .fv-metric-label {
+      font-size: 0.7rem; font-weight: 600;
+      color: var(--gray-dim);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .fv-metric-value {
+      font-size: 1.4rem; font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .fv-metric-change {
+      font-size: 0.7rem; font-weight: 600;
+      color: #22c55e; margin-top: 3px;
+    }
+
+    .fv-chart {
+      height: 80px;
+      display: flex; align-items: flex-end; gap: 4px;
+      margin-bottom: 20px;
+    }
+
+    .fv-bar {
+      flex: 1; border-radius: 4px 4px 0 0;
+      transition: height 0.5s ease;
+    }
+
+    .fv-tasks { display: flex; flex-direction: column; gap: 10px; }
+
+    .fv-task {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px;
+    }
+
+    .fv-task-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .fv-task-label {
+      font-size: 0.8rem; font-weight: 500; flex: 1;
+    }
+
+    .fv-task-badge {
+      font-size: 0.65rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 100px;
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+
+    .badge-done {
+      background: rgba(34,197,94,0.15);
+      color: #22c55e;
+    }
+
+    .badge-prog {
+      background: rgba(0,102,255,0.15);
+      color: var(--blue-light);
+    }
+
+    .badge-wait {
+      background: rgba(161,161,170,0.1);
+      color: var(--gray);
+    }
+
+    /* =========================================
+       TESTIMONIALS
+    ========================================= */
+    #testimonials { background: var(--black-2); }
+
+    .testimonials-header {
+      text-align: center; margin-bottom: 64px;
+    }
+
+    .testimonials-header .section-subtitle {
+      max-width: 100%;
+    }
+
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .testi-card {
+      background: rgba(17,17,24,0.8);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .testi-card:hover {
+      border-color: rgba(0,102,255,0.3);
+      transform: translateY(-4px);
+    }
+
+    .testi-quote {
+      font-size: 2rem; color: var(--blue);
+      font-family: Georgia, serif; line-height: 1;
+      margin-bottom: 16px; opacity: 0.7;
+    }
+
+    .testi-text {
+      font-size: 0.9375rem; color: rgba(255,255,255,0.8);
+      line-height: 1.7; margin-bottom: 24px;
+    }
+
+    .testi-author {
+      display: flex; align-items: center; gap: 14px;
+    }
+
+    .testi-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--blue-light));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 700;
+      border: 2px solid rgba(0,102,255,0.3);
+      flex-shrink: 0;
+    }
+
+    .testi-name {
+      font-size: 0.9rem; font-weight: 700;
+    }
+
+    .testi-company {
+      font-size: 0.78rem; color: var(--gray);
+      margin-top: 2px;
+    }
+
+    .testi-stars {
+      color: #f59e0b; font-size: 0.8rem;
+      letter-spacing: 1px; margin-bottom: 14px;
+    }
+
+    /* =========================================
+       PROCESS
+    ========================================= */
+    #process { background: var(--black); }
+
+    .process-header {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .process-header .section-subtitle {
+      margin: 0 auto;
+    }
+
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      position: relative;
+    }
+
+    .process-steps::before {
+      content: '';
+      position: absolute;
+      top: 40px; left: calc(12.5% + 24px); right: calc(12.5% + 24px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--blue), transparent, var(--blue-light), transparent, var(--blue));
+      z-index: 1;
+    }
+
+    .process-step {
+      padding: 0 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .step-number-wrap {
+      width: 80px; height: 80px;
+      margin: 0 auto 28px;
+      position: relative; z-index: 2;
+    }
+
+    .step-number {
+      width: 80px; height: 80px;
+      background: var(--black-3);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; font-weight: 900;
+      color: var(--blue);
+      position: relative;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .process-step:hover .step-number {
+      border-color: var(--blue);
+      box-shadow: 0 0 32px rgba(0,102,255,0.4);
+    }
+
+    .step-title {
+      font-size: 1.0625rem; font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .step-desc {
+      font-size: 0.875rem; color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* =========================================
+       CTA SECTION
+    ========================================= */
+    #cta {
+      background: var(--black-2);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .cta-glow {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(0,102,255,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-inner {
+      position: relative; z-index: 2;
+    }
+
+    .cta-title {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 900; letter-spacing: -0.04em;
+      line-height: 1.1; max-width: 700px;
+      margin: 0 auto 20px;
+    }
+
+    .cta-sub {
+      font-size: 1.0625rem; color: var(--gray);
+      max-width: 500px; margin: 0 auto 48px;
+      line-height: 1.65;
+    }
+
+    .btn-cta {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 20px 44px;
+      background: linear-gradient(135deg, var(--blue), #0052cc);
+      border-radius: 12px;
+      font-size: 1.0625rem; font-weight: 800;
+      color: var(--white); letter-spacing: -0.01em;
+      box-shadow: 0 8px 40px rgba(0,102,255,0.5);
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: cta-pulse 3s ease-in-out infinite;
+      position: relative; overflow: hidden;
+    }
+
+    .btn-cta::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-cta:hover::before { left: 100%; }
+
+    .btn-cta:hover {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 16px 60px rgba(0,102,255,0.7);
+      animation: none;
+    }
+
+    @keyframes cta-pulse {
+      0%, 100% { box-shadow: 0 8px 40px rgba(0,102,255,0.5); }
+      50% { box-shadow: 0 8px 60px rgba(0,102,255,0.8), 0 0 80px rgba(0,191,255,0.2); }
+    }
+
+    .cta-trust {
+      display: flex; align-items: center; justify-content: center; gap: 24px;
+      margin-top: 36px;
+      font-size: 0.8rem; color: var(--gray-dim);
+    }
+
+    .cta-trust-item {
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .cta-trust-icon {
+      color: #22c55e; font-size: 0.85rem;
+    }
+
+    /* =========================================
+       FOOTER
+    ========================================= */
+    footer {
+      background: #020205;
+      padding: 80px 48px 40px;
+      border-top: 1px solid var(--border);
+      position: relative; z-index: 1;
+    }
+
+    .footer-grid {
+      max-width: 1280px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.5fr;
+      gap: 48px;
+      margin-bottom: 64px;
+    }
+
+    .footer-brand { }
+
+    .footer-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1.2rem; font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .footer-logo-icon {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-light));
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; font-weight: 900;
+    }
+
+    .footer-desc {
+      font-size: 0.875rem; color: var(--gray);
+      line-height: 1.65; max-width: 300px;
+      margin-bottom: 24px;
+    }
+
+    .footer-socials {
+      display: flex; gap: 10px;
+    }
+
+    .social-btn {
+      width: 38px; height: 38px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .social-btn:hover {
+      background: rgba(0,102,255,0.15);
+      border-color: var(--border-blue);
+    }
+
+    .footer-col-title {
+      font-size: 0.75rem; font-weight: 700;
+      color: var(--white);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 20px;
+    }
+
+    .footer-links {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .footer-links a {
+      font-size: 0.875rem; color: var(--gray);
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--white); }
+
+    .footer-contact-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.875rem; color: var(--gray);
+      margin-bottom: 12px;
+    }
+
+    .footer-contact-icon {
+      font-size: 1rem; margin-top: 1px; color: var(--blue-light);
+      flex-shrink: 0;
+    }
+
+    .footer-bottom {
+      max-width: 1280px; margin: 0 auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; flex-wrap: wrap;
+    }
+
+    .footer-copy {
+      font-size: 0.8rem; color: var(--gray-dim);
+    }
+
+    .footer-legal {
+      display: flex; gap: 24px;
+    }
+
+    .footer-legal a {
+      font-size: 0.8rem; color: var(--gray-dim);
+      transition: color 0.2s;
+    }
+
+    .footer-legal a:hover { color: var(--gray); }
+
+    /* =========================================
+       RESPONSIVE
+    ========================================= */
+    @media (max-width: 1200px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 992px) {
+      nav { padding: 0 24px; }
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex; flex-direction: column;
+        position: fixed; inset: 72px 0 0;
+        background: rgba(5,5,5,0.98);
+        padding: 32px 24px; gap: 20px;
+        z-index: 999; align-items: flex-start;
+      }
+      .nav-mobile-toggle { display: flex; }
+
+      #hero { padding: 100px 24px 60px; }
+      .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+      .hero-right { max-height: 280px; }
+
+      section { padding: 80px 24px; }
+      #trusted { padding: 24px; }
+      .trusted-inner { flex-direction: column; gap: 20px; align-items: flex-start; }
+
+      .features-layout { grid-template-columns: 1fr; gap: 48px; }
+      .numbers-grid { grid-template-columns: repeat(2, 1fr); }
+      .process-steps { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+      .process-steps::before { display: none; }
+      .testi-grid { grid-template-columns: 1fr; max-width: 500px; margin: 0 auto; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+    }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 20px; }
+      #hero { padding: 90px 20px 60px; }
+      .hero-stats { flex-wrap: wrap; gap: 20px; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .btn-primary, .btn-secondary { justify-content: center; }
+      section { padding: 64px 20px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .numbers-grid { grid-template-columns: 1fr 1fr; }
+      .process-steps { grid-template-columns: 1fr; }
+      .testi-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      footer { padding: 60px 20px 32px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .hero-float-1, .hero-float-2 { display: none; }
+      .cta-trust { flex-direction: column; gap: 12px; }
+    }
+
+    @media (min-width: 1800px) {
+      .section-inner, .footer-grid > *, .footer-bottom,
+      nav { max-width: 1440px; }
+      .hero-inner { max-width: 1440px; }
+    }
+
+    /* =========================================
+       UTILITIES
+    ========================================= */
+    .text-gradient {
+      background: linear-gradient(135deg, var(--blue), var(--blue-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .reveal { opacity: 0; transform: translateY(30px); }
+    .reveal-left { opacity: 0; transform: translateX(-30px); }
+    .reveal-right { opacity: 0; transform: translateX(30px); }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Scroll Progress -->
+  <div id="scroll-progress"></div>
+
+  <!-- Animated Background Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- ======== NAVBAR ======== -->
+  <nav id="navbar">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">NX</div>
+      <span>Nexus<span style="color:var(--blue-light)">.</span></span>
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#services">Serviços</a></li>
+      <li><a href="#features">Diferenciais</a></li>
+      <li><a href="#testimonials">Depoimentos</a></li>
+      <li><a href="#process">Processo</a></li>
+      <li><a href="#cta" class="nav-cta">Consultoria Gratuita</a></li>
+    </ul>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ======== HERO ======== -->
+  <section id="hero">
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="hero-badge reveal">
+          <span class="hero-badge-dot"></span>
+          Contabilidade Digital Premium
+        </div>
+        <h1 class="hero-title reveal">
+          Contabilidade<br/>
+          <span class="accent">Inteligente</span> para<br/>
+          Empresas que<br/>Querem Crescer
+        </h1>
+        <p class="hero-subtitle reveal">
+          Reduza impostos, organize suas finanças e tenha especialistas cuidando do seu negócio enquanto você foca no crescimento.
+        </p>
+        <div class="hero-actions reveal">
+          <a href="#cta" class="btn-primary magnetic">
+            <span class="btn-icon">◈</span>
+            Solicitar Consultoria
+          </a>
+          <a href="https://wa.me/5500000000000" class="btn-secondary magnetic" target="_blank">
+            <span class="btn-icon">●</span>
+            Falar no WhatsApp
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat-item reveal">
+            <span class="hero-stat-value">+1.000</span>
+            <div class="hero-stat-label">Empresas Atendidas</div>
+          </div>
+          <div class="hero-stat-item reveal">
+            <span class="hero-stat-value">R$50M+</span>
+            <div class="hero-stat-label">Gerenciados</div>
+          </div>
+          <div class="hero-stat-item reveal">
+            <span class="hero-stat-value">98%</span>
+            <div class="hero-stat-label">Satisfação</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right reveal-right">
+        <div class="hero-video-wrap">
+          <video autoplay muted loop playsinline id="heroVideo">
+            <source src="https://videos.pexels.com/video-files/3253687/3253687-uhd_2560_1440_25fps.mp4" type="video/mp4" />
+            <source src="https://videos.pexels.com/video-files/856973/856973-hd_1920_1080_30fps.mp4" type="video/mp4" />
+          </video>
+          <div class="hero-video-overlay"></div>
+          <div class="hero-video-border"></div>
+        </div>
+
+        <!-- Floating cards -->
+        <div class="hero-float-card hero-float-1">
+          <div class="float-label">Economia Tributária</div>
+          <div class="float-value">R$ 28.400</div>
+          <div class="float-change">↑ 34% este trimestre</div>
+          <div class="float-bar">
+            <div class="float-bar-item" style="height:28px"></div>
+            <div class="float-bar-item" style="height:38px"></div>
+            <div class="float-bar-item" style="height:48px"></div>
+            <div class="float-bar-item" style="height:36px"></div>
+            <div class="float-bar-item" style="height:52px"></div>
+          </div>
+        </div>
+
+        <div class="hero-float-card hero-float-2">
+          <div class="float-label">Clientes Ativos</div>
+          <div class="float-value">1.284</div>
+          <div class="float-avatar-row">
+            <div class="float-avatar">JR</div>
+            <div class="float-avatar">ML</div>
+            <div class="float-avatar">CF</div>
+            <div class="float-avatar">+</div>
+          </div>
+          <div class="float-small-text">+47 novos este mês</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== TRUSTED ======== -->
+  <div id="trusted">
+    <div class="trusted-inner">
+      <span class="trusted-label">Confiado por</span>
+      <div class="trusted-logos">
+        <span class="trusted-logo">MedGroup</span>
+        <span class="trusted-logo">Advocacia Silva</span>
+        <span class="trusted-logo">TechBrasil</span>
+        <span class="trusted-logo">ClinicaVida</span>
+        <span class="trusted-logo">Construtora Alfa</span>
+        <span class="trusted-logo">E-Commerce Pro</span>
+        <span class="trusted-logo">Varejo Digital</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== SERVICES ======== -->
+  <section id="services">
+    <div class="section-inner">
+      <div class="services-header">
+        <div>
+          <div class="section-tag reveal">O que fazemos</div>
+          <h2 class="section-title reveal">Serviços <span class="accent">especializados</span><br/>para o seu negócio</h2>
+        </div>
+        <p class="section-subtitle reveal">Soluções contábeis completas desenvolvidas para cada fase do crescimento da sua empresa.</p>
+      </div>
+
+      <div class="services-grid">
+        <div class="service-card reveal">
+          <div class="service-icon">🏢</div>
+          <div class="service-name">Abertura de Empresa</div>
+          <p class="service-desc">Abrimos sua empresa com agilidade e segurança. Escolha do regime tributário ideal, CNPJ, alvará e tudo que você precisa para começar a faturar.</p>
+          <div class="service-link">Saiba mais →</div>
+        </div>
+
+        <div class="service-card reveal">
+          <div class="service-icon">🔄</div>
+          <div class="service-name">Troca de Contabilidade</div>
+          <p class="service-desc">Migração sem burocracia e sem dores de cabeça. Assumimos sua contabilidade e resolvemos pendências do contador anterior.</p>
+          <div class="service-link">Saiba mais →</div>
+        </div>
+
+        <div class="service-card reveal">
+          <div class="service-icon">📊</div>
+          <div class="service-name">Imposto de Renda</div>
+          <p class="service-desc">Declaração completa para pessoa física e jurídica. Maximizamos suas restituições e eliminamos riscos com a Receita Federal.</p>
+          <div class="service-link">Saiba mais →</div>
+        </div>
+
+        <div class="service-card reveal">
+          <div class="service-icon">💰</div>
+          <div class="service-name">BPO Financeiro</div>
+          <p class="service-desc">Terceirize toda a gestão financeira da sua empresa. Contas a pagar, a receber, fluxo de caixa e relatórios em tempo real.</p>
+          <div class="service-link">Saiba mais →</div>
+        </div>
+
+        <div class="service-card reveal">
+          <div class="service-icon">⚖️</div>
+          <div class="service-name">Planejamento Tributário</div>
+          <p class="service-desc">Estratégias legais para pagar menos impostos. Identificamos oportunidades que a maioria dos contadores desconhece.</p>
+          <div class="service-link">Saiba mais →</div>
+        </div>
+
+        <div class="service-card reveal">
+          <div class="service-icon">👥</div>
+          <div class="service-name">Departamento Pessoal</div>
+          <p class="service-desc">Folha de pagamento, admissões, demissões, férias e encargos. Tudo em conformidade com a CLT e sem riscos trabalhistas.</p>
+          <div class="service-link">Saiba mais →</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== NUMBERS ======== -->
+  <section id="numbers">
+    <div class="section-inner">
+      <div class="numbers-grid">
+        <div class="number-item">
+          <span class="number-value" data-target="1000" data-prefix="+" data-suffix="">0</span>
+          <span class="number-label">Empresas Atendidas</span>
+        </div>
+        <div class="number-item">
+          <span class="number-value" data-target="15" data-prefix="+" data-suffix=" Anos">0</span>
+          <span class="number-label">de Experiência</span>
+        </div>
+        <div class="number-item">
+          <span class="number-value" data-target="98" data-prefix="" data-suffix="%">0</span>
+          <span class="number-label">de Satisfação</span>
+        </div>
+        <div class="number-item">
+          <span class="number-value" data-target="50" data-prefix="R$" data-suffix="M+">0</span>
+          <span class="number-label">Gerenciados Anualmente</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== FEATURES / DIFERENCIAIS ======== -->
+  <section id="features">
+    <div class="section-inner">
+      <div class="features-layout">
+        <div class="features-left">
+          <div class="section-tag reveal">Por que escolher a Nexus</div>
+          <h2 class="section-title reveal">O que nos torna<br/><span class="accent">diferentes</span></h2>
+          <p class="section-subtitle reveal">Nossa abordagem combina tecnologia de ponta com atendimento humanizado para entregar resultados que impactam seu negócio.</p>
+
+          <div class="features-list">
+            <div class="feature-item reveal">
+              <div class="feature-check">✓</div>
+              <div class="feature-content">
+                <div class="feature-title">Atendimento Humanizado</div>
+                <p class="feature-text">Um especialista dedicado cuida da sua conta. Você tem acesso direto, sem call center, sem robôs.</p>
+              </div>
+            </div>
+            <div class="feature-item reveal">
+              <div class="feature-check">✓</div>
+              <div class="feature-content">
+                <div class="feature-title">Especialistas Tributários</div>
+                <p class="feature-text">Time com experiência em todas as áreas: Simples Nacional, Lucro Presumido, MEI e grandes empresas.</p>
+              </div>
+            </div>
+            <div class="feature-item reveal">
+              <div class="feature-check">✓</div>
+              <div class="feature-content">
+                <div class="feature-title">Atendimento Nacional</div>
+                <p class="feature-text">Atendemos empresas em todo o Brasil com a mesma qualidade, independente da sua localização.</p>
+              </div>
+            </div>
+            <div class="feature-item reveal">
+              <div class="feature-check">✓</div>
+              <div class="feature-content">
+                <div class="feature-title">Suporte Rápido e Eficiente</div>
+                <p class="feature-text">Resposta garantida em até 4 horas. Para urgências, atendemos em até 1 hora no horário comercial.</p>
+              </div>
+            </div>
+            <div class="feature-item reveal">
+              <div class="feature-check">✓</div>
+              <div class="feature-content">
+                <div class="feature-title">Consultoria Estratégica</div>
+                <p class="feature-text">Além da contabilidade, oferecemos consultoria para crescimento, expansão e estruturação financeira.</p>
+              </div>
+            </div>
+            <div class="feature-item reveal">
+              <div class="feature-check">✓</div>
+              <div class="feature-content">
+                <div class="feature-title">Gestão Financeira Inteligente</div>
+                <p class="feature-text">Dashboard em tempo real com todos os indicadores financeiros da sua empresa em um só lugar.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="features-right reveal-right">
+          <div class="feature-visual">
+            <div class="fv-header">
+              <span class="fv-title">Painel Financeiro — Nexus</span>
+              <div class="fv-dots">
+                <div class="fv-dot"></div>
+                <div class="fv-dot"></div>
+                <div class="fv-dot"></div>
+              </div>
+            </div>
+
+            <div class="fv-metric-row">
+              <div class="fv-metric">
+                <div class="fv-metric-label">Faturamento</div>
+                <div class="fv-metric-value">R$ 142k</div>
+                <div class="fv-metric-change">↑ 18.4%</div>
+              </div>
+              <div class="fv-metric">
+                <div class="fv-metric-label">Economia Fiscal</div>
+                <div class="fv-metric-value">R$ 28k</div>
+                <div class="fv-metric-change">↑ 34%</div>
+              </div>
+            </div>
+
+            <div class="fv-chart" id="fvChart">
+              <!-- bars injected via JS -->
+            </div>
+
+            <div class="fv-tasks">
+              <div class="fv-task">
+                <div class="fv-task-dot" style="background:#22c55e"></div>
+                <span class="fv-task-label">Folha de pagamento enviada</span>
+                <span class="fv-task-badge badge-done">Concluído</span>
+              </div>
+              <div class="fv-task">
+                <div class="fv-task-dot" style="background:var(--blue-light)"></div>
+                <span class="fv-task-label">Planejamento tributário Q3</span>
+                <span class="fv-task-badge badge-prog">Em andamento</span>
+              </div>
+              <div class="fv-task">
+                <div class="fv-task-dot" style="background:var(--gray-dim)"></div>
+                <span class="fv-task-label">Revisão do IRPJ anual</span>
+                <span class="fv-task-badge badge-wait">Agendado</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== TESTIMONIALS ======== -->
+  <section id="testimonials">
+    <div class="section-inner">
+      <div class="testimonials-header">
+        <div class="section-tag reveal" style="justify-content:center">Depoimentos</div>
+        <h2 class="section-title reveal">O que nossos clientes <span class="accent">dizem</span></h2>
+        <p class="section-subtitle reveal" style="margin:0 auto">Empresários que confiam na Nexus para cuidar da saúde financeira e tributária dos seus negócios.</p>
+      </div>
+
+      <div class="testi-grid">
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">Desde que migrei para a Nexus, economizo mais de R$3.000 por mês em impostos. O atendimento é impecável — sempre tem alguém disponível para tirar minhas dúvidas.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">DR</div>
+            <div>
+              <div class="testi-name">Dr. Rafael Mendonça</div>
+              <div class="testi-company">Clínica Mendonça — Medicina</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">Abri minha empresa do zero com a Nexus. Em menos de uma semana já estava tudo pronto. A consultoria tributária foi determinante para eu escolher o regime certo desde o início.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">AL</div>
+            <div>
+              <div class="testi-name">Ana Lima</div>
+              <div class="testi-company">Studio AL — Design & Marketing</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">Trocamos o contador após 5 anos de problemas. A Nexus resolveu tudo que estava pendente, regularizou nossa empresa e ainda reduziu nossa carga tributária em 22%.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">MC</div>
+            <div>
+              <div class="testi-name">Marcelo Costa</div>
+              <div class="testi-company">Costa Advogados — OAB/SP</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">O BPO Financeiro mudou completamente como eu gerencio meu negócio. Agora tenho clareza total do fluxo de caixa e tomo decisões com dados reais, não no feeling.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">FP</div>
+            <div>
+              <div class="testi-name">Fernanda Pires</div>
+              <div class="testi-company">Pires & Co — E-commerce</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">Para um médico, tempo é escasso. A Nexus cuida de absolutamente tudo na parte fiscal. Só assino o que precisar. Zero preocupação com impostos ou burocracia.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">BM</div>
+            <div>
+              <div class="testi-name">Dr. Bruno Mattos</div>
+              <div class="testi-company">Ortopedia Mattos — Curitiba</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">Crescemos 3x em 2 anos e a Nexus sempre esteve ao lado, estruturando a empresa para suportar o crescimento sem tropeçar em questões tributárias ou trabalhistas.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">RS</div>
+            <div>
+              <div class="testi-name">Ricardo Souza</div>
+              <div class="testi-company">TechSouza — Startup SaaS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== PROCESS ======== -->
+  <section id="process">
+    <div class="section-inner">
+      <div class="process-header">
+        <div class="section-tag reveal" style="justify-content:center">Como funciona</div>
+        <h2 class="section-title reveal">Do primeiro contato à <span class="accent">economia real</span></h2>
+        <p class="section-subtitle reveal" style="margin:0 auto">Processo simples, rápido e sem burocracia. Em menos de uma semana você já está operando com a Nexus.</p>
+      </div>
+
+      <div class="process-steps">
+        <div class="process-step reveal">
+          <div class="step-number-wrap">
+            <div class="step-number">01</div>
+          </div>
+          <div class="step-title">Entramos em Contato</div>
+          <p class="step-desc">Você preenche o formulário ou nos chama no WhatsApp. Um especialista retorna em até 2 horas.</p>
+        </div>
+
+        <div class="process-step reveal">
+          <div class="step-number-wrap">
+            <div class="step-number">02</div>
+          </div>
+          <div class="step-title">Analisamos sua Empresa</div>
+          <p class="step-desc">Fazemos um diagnóstico completo: regime tributário, obrigações, oportunidades e riscos existentes.</p>
+        </div>
+
+        <div class="process-step reveal">
+          <div class="step-number-wrap">
+            <div class="step-number">03</div>
+          </div>
+          <div class="step-title">Criamos a Estratégia</div>
+          <p class="step-desc">Desenvolvemos um plano tributário personalizado para maximizar sua economia e proteger seu negócio.</p>
+        </div>
+
+        <div class="process-step reveal">
+          <div class="step-number-wrap">
+            <div class="step-number">04</div>
+          </div>
+          <div class="step-title">Você Economiza</div>
+          <p class="step-desc">Com tudo organizado, você tem mais tempo, paga menos impostos e foca no que realmente importa: crescer.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== CTA ======== -->
+  <section id="cta">
+    <div class="cta-glow"></div>
+    <div class="section-inner cta-inner">
+      <div class="section-tag reveal" style="justify-content:center">Pronto para começar?</div>
+      <h2 class="cta-title reveal">
+        Pronto para pagar menos impostos e ter mais <span class="text-gradient">tranquilidade?</span>
+      </h2>
+      <p class="cta-sub reveal">
+        Fale agora com um especialista e descubra como podemos ajudar sua empresa a crescer com segurança.
+      </p>
+      <a href="https://wa.me/5500000000000" class="btn-cta reveal magnetic" target="_blank">
+        <span>◆</span>
+        QUERO UMA CONSULTORIA
+        <span>→</span>
+      </a>
+      <div class="cta-trust reveal">
+        <div class="cta-trust-item">
+          <span class="cta-trust-icon">✓</span>
+          Sem compromisso
+        </div>
+        <div class="cta-trust-item">
+          <span class="cta-trust-icon">✓</span>
+          Resposta em até 2h
+        </div>
+        <div class="cta-trust-item">
+          <span class="cta-trust-icon">✓</span>
+          Consultoria 100% gratuita
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== FOOTER ======== -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="footer-logo-icon">NX</div>
+          <span>Nexus Contabilidade</span>
+        </div>
+        <p class="footer-desc">
+          Contabilidade digital de alto padrão para empresas que querem crescer com segurança, pagar menos impostos e ter mais clareza financeira.
+        </p>
+        <div class="footer-socials">
+          <a href="#" class="social-btn">in</a>
+          <a href="#" class="social-btn">ig</a>
+          <a href="#" class="social-btn">fb</a>
+          <a href="#" class="social-btn">yt</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Serviços</div>
+        <ul class="footer-links">
+          <li><a href="#">Abertura de Empresa</a></li>
+          <li><a href="#">Troca de Contabilidade</a></li>
+          <li><a href="#">Imposto de Renda</a></li>
+          <li><a href="#">BPO Financeiro</a></li>
+          <li><a href="#">Planejamento Tributário</a></li>
+          <li><a href="#">Departamento Pessoal</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Empresa</div>
+        <ul class="footer-links">
+          <li><a href="#">Sobre nós</a></li>
+          <li><a href="#">Nossa equipe</a></li>
+          <li><a href="#">Blog Contábil</a></li>
+          <li><a href="#">Calculadora Tributária</a></li>
+          <li><a href="#">Trabalhe Conosco</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Contato</div>
+        <div class="footer-contact-item">
+          <span class="footer-contact-icon">📞</span>
+          <span>(11) 3000-0000</span>
+        </div>
+        <div class="footer-contact-item">
+          <span class="footer-contact-icon">💬</span>
+          <span>(11) 99000-0000</span>
+        </div>
+        <div class="footer-contact-item">
+          <span class="footer-contact-icon">✉</span>
+          <span>contato@nexuscontabil.com.br</span>
+        </div>
+        <div class="footer-contact-item">
+          <span class="footer-contact-icon">📍</span>
+          <span>Av. Paulista, 1000, cj. 150<br/>São Paulo — SP, 01310-100</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2025 Nexus Contabilidade Digital. CNPJ: 00.000.000/0001-00. Todos os direitos reservados.</p>
+      <div class="footer-legal">
+        <a href="#">Política de Privacidade</a>
+        <a href="#">Termos de Uso</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======== SCRIPTS ======== -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* =========================================
+       GSAP PLUGINS REGISTER
+    ========================================= */
+    gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+    /* =========================================
+       SMOOTH SCROLL (Lenis-like with rAF)
+    ========================================= */
+    let currentY = 0, targetY = 0, ease = 0.09;
+    let smoothEnabled = window.innerWidth > 992 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (smoothEnabled) {
+      document.body.style.height = document.body.scrollHeight + 'px';
+      document.body.style.overflow = 'hidden';
+      // Actually use native scroll for scroll-trigger compat
+      smoothEnabled = false; // Keep native — GSAP ScrollTrigger works best with native
+    }
+
+    /* =========================================
+       SCROLL PROGRESS
+    ========================================= */
+    const progressBar = document.getElementById('scroll-progress');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = (scrollTop / docHeight) * 100;
+      progressBar.style.width = pct + '%';
+
+      // Navbar
+      const nav = document.getElementById('navbar');
+      nav.classList.toggle('scrolled', scrollTop > 60);
+    }, { passive: true });
+
+    /* =========================================
+       CUSTOM CURSOR
+    ========================================= */
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let cx = 0, cy = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      cx = e.clientX; cy = e.clientY;
+      gsap.to(cursor, { x: cx, y: cy, duration: 0.05, overwrite: true });
+    });
+
+    (function ringLoop() {
+      rx += (cx - rx) * 0.12;
+      ry += (cy - ry) * 0.12;
+      gsap.set(ring, { x: rx, y: ry });
+      requestAnimationFrame(ringLoop);
+    })();
+
+    /* =========================================
+       BACKGROUND CANVAS — FINANCIAL GRID
+    ========================================= */
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+
+    function resizeCanvas() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const GRID_SIZE = 60;
+    let dots = [];
+    let time = 0;
+
+    // Create data points that "pulse" like a market chart
+    function initDots() {
+      dots = [];
+      const cols = Math.ceil(W / GRID_SIZE) + 1;
+      const rows = Math.ceil(H / GRID_SIZE) + 1;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          dots.push({
+            x: c * GRID_SIZE,
+            y: r * GRID_SIZE,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.5 + Math.random() * 0.5,
+          });
+        }
+      }
+    }
+    initDots();
+    window.addEventListener('resize', initDots);
+
+    function drawBg() {
+      ctx.clearRect(0, 0, W, H);
+      time += 0.008;
+
+      // Grid lines
+      ctx.lineWidth = 0.5;
+      const cols = Math.ceil(W / GRID_SIZE) + 1;
+      const rows = Math.ceil(H / GRID_SIZE) + 1;
+
+      for (let c = 0; c < cols; c++) {
+        const x = c * GRID_SIZE;
+        const alpha = 0.025 + 0.02 * Math.sin(time + c * 0.3);
+        ctx.strokeStyle = `rgba(0,102,255,${alpha})`;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+
+      for (let r = 0; r < rows; r++) {
+        const y = r * GRID_SIZE;
+        const alpha = 0.025 + 0.02 * Math.sin(time * 0.7 + r * 0.4);
+        ctx.strokeStyle = `rgba(0,102,255,${alpha})`;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      // Dot nodes at intersections
+      for (const d of dots) {
+        const pulse = Math.sin(time * d.speed + d.phase);
+        const alpha = 0.04 + 0.06 * ((pulse + 1) / 2);
+        const size = 1.5 + 1 * ((pulse + 1) / 2);
+        ctx.fillStyle = `rgba(0,191,255,${alpha})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Traveling light pulses along grid lines
+      const numPulses = 4;
+      for (let i = 0; i < numPulses; i++) {
+        const col = Math.floor((i / numPulses) * cols);
+        const x = col * GRID_SIZE;
+        const pct = (time * 0.25 + i / numPulses) % 1;
+        const y = pct * H;
+        const grad = ctx.createLinearGradient(x, y - 40, x, y + 40);
+        grad.addColorStop(0, 'rgba(0,191,255,0)');
+        grad.addColorStop(0.5, 'rgba(0,191,255,0.35)');
+        grad.addColorStop(1, 'rgba(0,191,255,0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y - 40); ctx.lineTo(x, y + 40); ctx.stroke();
+      }
+
+      // Horizontal traveling pulses
+      for (let i = 0; i < 3; i++) {
+        const row = Math.floor(((i + 0.5) / 3) * rows);
+        const y = row * GRID_SIZE;
+        const pct = (time * 0.2 + i / 3) % 1;
+        const x = pct * W;
+        const grad2 = ctx.createLinearGradient(x - 60, y, x + 60, y);
+        grad2.addColorStop(0, 'rgba(0,102,255,0)');
+        grad2.addColorStop(0.5, 'rgba(0,102,255,0.25)');
+        grad2.addColorStop(1, 'rgba(0,102,255,0)');
+        ctx.strokeStyle = grad2;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x - 60, y); ctx.lineTo(x + 60, y); ctx.stroke();
+      }
+
+      requestAnimationFrame(drawBg);
+    }
+    drawBg();
+
+    /* =========================================
+       FEATURE VISUAL — CHART BARS
+    ========================================= */
+    const fvChart = document.getElementById('fvChart');
+    if (fvChart) {
+      const vals = [45, 60, 35, 75, 55, 85, 65, 90, 70, 100, 80, 95];
+      const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+      vals.forEach((v, i) => {
+        const bar = document.createElement('div');
+        bar.className = 'fv-bar';
+        const hue = v > 70 ? 'var(--blue)' : v > 50 ? 'rgba(0,102,255,0.6)' : 'rgba(0,102,255,0.3)';
+        bar.style.cssText = `height:${v}%;background:${hue};border-radius:3px 3px 0 0;transition:height 0.8s ease ${i*0.04}s`;
+        fvChart.appendChild(bar);
+      });
+    }
+
+    /* =========================================
+       MOBILE TOGGLE
+    ========================================= */
+    const toggle = document.getElementById('mobileToggle');
+    const navLinks = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+      const spans = toggle.querySelectorAll('span');
+      const open = navLinks.classList.contains('open');
+      spans[0].style.transform = open ? 'translateY(7px) rotate(45deg)' : '';
+      spans[1].style.opacity = open ? '0' : '1';
+      spans[2].style.transform = open ? 'translateY(-7px) rotate(-45deg)' : '';
+    });
+
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        toggle.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+      });
+    });
+
+    /* =========================================
+       GSAP SCROLL ANIMATIONS
+    ========================================= */
+
+    // Reveal elements
+    document.querySelectorAll('.reveal').forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 40 },
+        {
+          opacity: 1, y: 0,
+          duration: 0.9, ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            toggleActions: 'play none none none',
+          }
+        }
+      );
+    });
+
+    document.querySelectorAll('.reveal-left').forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, x: -50 },
+        {
+          opacity: 1, x: 0,
+          duration: 1, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+        }
+      );
+    });
+
+    document.querySelectorAll('.reveal-right').forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, x: 50 },
+        {
+          opacity: 1, x: 0,
+          duration: 1, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+        }
+      );
+    });
+
+    // Stagger service cards
+    gsap.fromTo('.service-card',
+      { opacity: 0, y: 50, scale: 0.97 },
+      {
+        opacity: 1, y: 0, scale: 1,
+        duration: 0.7, ease: 'power3.out',
+        stagger: 0.08,
+        scrollTrigger: {
+          trigger: '.services-grid',
+          start: 'top 80%',
+          toggleActions: 'play none none none',
+        }
+      }
+    );
+
+    // Stagger testimonials
+    gsap.fromTo('.testi-card',
+      { opacity: 0, y: 40 },
+      {
+        opacity: 1, y: 0,
+        duration: 0.7, ease: 'power3.out',
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: '.testi-grid',
+          start: 'top 80%',
+          toggleActions: 'play none none none',
+        }
+      }
+    );
+
+    // Stagger process steps
+    gsap.fromTo('.process-step',
+      { opacity: 0, y: 50 },
+      {
+        opacity: 1, y: 0,
+        duration: 0.7, ease: 'power3.out',
+        stagger: 0.15,
+        scrollTrigger: {
+          trigger: '.process-steps',
+          start: 'top 80%',
+          toggleActions: 'play none none none',
+        }
+      }
+    );
+
+    // Stagger feature items
+    gsap.fromTo('.feature-item',
+      { opacity: 0, x: -30 },
+      {
+        opacity: 1, x: 0,
+        duration: 0.6, ease: 'power2.out',
+        stagger: 0.08,
+        scrollTrigger: {
+          trigger: '.features-list',
+          start: 'top 80%',
+          toggleActions: 'play none none none',
+        }
+      }
+    );
+
+    // Number counters
+    document.querySelectorAll('.number-value[data-target]').forEach(el => {
+      const target = parseInt(el.dataset.target);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      let started = false;
+
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 85%',
+        onEnter: () => {
+          if (started) return;
+          started = true;
+          const obj = { val: 0 };
+          gsap.to(obj, {
+            val: target,
+            duration: 2.2,
+            ease: 'power2.out',
+            onUpdate: () => {
+              el.textContent = prefix + Math.round(obj.val).toLocaleString('pt-BR') + suffix;
+            }
+          });
+        }
+      });
+    });
+
+    /* =========================================
+       FLOATING CARDS — PARALLAX
+    ========================================= */
+    const float1 = document.querySelector('.hero-float-1');
+    const float2 = document.querySelector('.hero-float-2');
+
+    if (float1 && float2) {
+      gsap.to(float1, { y: 10, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      gsap.to(float2, { y: -10, duration: 2.5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 0.7 });
+    }
+
+    /* =========================================
+       MAGNETIC BUTTONS
+    ========================================= */
+    document.querySelectorAll('.magnetic').forEach(btn => {
+      btn.addEventListener('mousemove', e => {
+        const rect = btn.getBoundingClientRect();
+        const dx = e.clientX - (rect.left + rect.width / 2);
+        const dy = e.clientY - (rect.top + rect.height / 2);
+        gsap.to(btn, { x: dx * 0.25, y: dy * 0.25, duration: 0.4, ease: 'power2.out' });
+      });
+      btn.addEventListener('mouseleave', () => {
+        gsap.to(btn, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' });
+      });
+    });
+
+    /* =========================================
+       HERO — GRADIENT SHIFT ON MOUSE MOVE
+    ========================================= */
+    const heroSection = document.getElementById('hero');
+    heroSection && heroSection.addEventListener('mousemove', e => {
+      const x = (e.clientX / window.innerWidth) * 100;
+      const y = (e.clientY / window.innerHeight) * 100;
+      heroSection.style.backgroundImage =
+        `radial-gradient(ellipse at ${x}% ${y}%, rgba(0,102,255,0.08) 0%, transparent 60%)`;
+    });
+
+    /* =========================================
+       PARALLAX on HERO VIDEO
+    ========================================= */
+    ScrollTrigger.create({
+      trigger: '#hero',
+      start: 'top top',
+      end: 'bottom top',
+      onUpdate: self => {
+        const heroRight = document.querySelector('.hero-right');
+        if (heroRight) {
+          gsap.set(heroRight, { y: self.progress * 40 });
+        }
+      }
+    });
+
+    /* =========================================
+       SECTION DIVIDER GLOW ANIMATION
+    ========================================= */
+    document.querySelectorAll('.number-item').forEach((item, i) => {
+      gsap.fromTo(item,
+        { opacity: 0, scale: 0.92 },
+        {
+          opacity: 1, scale: 1,
+          duration: 0.6, ease: 'power2.out',
+          delay: i * 0.1,
+          scrollTrigger: {
+            trigger: '.numbers-grid',
+            start: 'top 80%',
+            toggleActions: 'play none none none',
+          }
+        }
+      );
+    });
+
+    /* =========================================
+       TRUSTED LOGOS — FADE IN STAGGER
+    ========================================= */
+    gsap.fromTo('.trusted-logo',
+      { opacity: 0, y: 10 },
+      {
+        opacity: 0.5, y: 0,
+        duration: 0.5, stagger: 0.07, ease: 'power2.out',
+        scrollTrigger: {
+          trigger: '#trusted',
+          start: 'top 90%',
+          toggleActions: 'play none none none',
+        }
+      }
+    );
+
+    /* =========================================
+       HERO ENTRY ANIMATION
+    ========================================= */
+    const heroTL = gsap.timeline({ delay: 0.2 });
+    heroTL
+      .fromTo('.hero-badge',     { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' })
+      .fromTo('.hero-title',     { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.3')
+      .fromTo('.hero-subtitle',  { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '-=0.4')
+      .fromTo('.hero-actions',   { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, '-=0.3')
+      .fromTo('.hero-stats',     { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, '-=0.2')
+      .fromTo('.hero-right',     { opacity: 0, x: 40, scale: 0.97 }, { opacity: 1, x: 0, scale: 1, duration: 1, ease: 'power3.out' }, '-=0.9')
+      .fromTo('.hero-float-1',   { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, '-=0.3')
+      .fromTo('.hero-float-2',   { opacity: 0, x: 20  }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }, '-=0.4');
+
+    // Remove initial reveal classes from hero elements (handled by heroTL)
+    document.querySelectorAll('#hero .reveal, #hero .reveal-right').forEach(el => {
+      el.style.opacity = '';
+      el.style.transform = '';
+    });
+
+    /* =========================================
+       SCROLL CTA HIGHLIGHT
+    ========================================= */
+    ScrollTrigger.create({
+      trigger: '#cta',
+      start: 'top 70%',
+      onEnter: () => {
+        gsap.fromTo('.cta-glow',
+          { scale: 0.5, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 1.5, ease: 'power3.out' }
+        );
+      }
+    });
+
+    /* =========================================
+       REFRESH SCROLL TRIGGERS
+    ========================================= */
+    ScrollTrigger.refresh();
+
+  })();
+  </script>
+</body>
+</html>
